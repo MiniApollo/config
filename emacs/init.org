@@ -525,13 +525,18 @@ Tmux sessionizer like project finder with built in behavior.
 
       (or mark/work-dirs-cache
           (setq mark/work-dirs-cache
-                (let ((depth1 '("~/.config/" "~/SystemFiles/"))
-                      (depth2 '("~/Projects/"
-                                "/mnt/Ext4D/Mark/Projektek/"
-                                "/mnt/Ext4D/Mark/Projektek/Desktop/Gyakorlas/"
-                                "/mnt/Ext4D/Mark/Projektek/Desktop/Iskola/")))
-                  (append (mark/depth-searcher depth1 1)
-                          (mark/depth-searcher depth2 2))))))
+                (async-get
+                 (async-start
+                  `(lambda ()
+                     (require 'subr-x) ; Safety for the child process
+                     (defalias 'mark/depth-searcher ,(symbol-function 'mark/depth-searcher))
+                     (let ((depth1 '("~/.config/" "~/SystemFiles/"))
+                           (depth2 '("~/Projects/"
+                                     "/mnt/Ext4D/Mark/Projektek/"
+                                     "/mnt/Ext4D/Mark/Projektek/Desktop/Gyakorlas/"
+                                     "/mnt/Ext4D/Mark/Projektek/Desktop/Iskola/")))
+                       (append (mark/depth-searcher depth1 1)
+                               (mark/depth-searcher depth2 2)))))))))
 
     (defun mark/project-sessionizer ()
       "Interactively select a work directory and open it with Dired."
