@@ -622,7 +622,8 @@ VSCode/LSP snippet support for Emacs with Yasnippet.
       (snippy-global-languages '("global")) ; Recommended
       :config
       (snippy-fix-lsp-snippet-mode) ; Fixes lsp server snippets (e.g java lsp)
-      (snippy-install-or-update-snippets)) ; Autoupdate git repo
+      ;;(snippy-install-or-update-snippets)
+      ) ; Autoupdate git repo
 #+end_src
 
 ** Tree-Sitter
