@@ -4,10 +4,8 @@ return { -- Plugins that not require much configuration
 		event = "InsertEnter",
 		config = true,
 	},
-	{
-		"numToStr/Comment.nvim",
-		opts = {},
-	},
+	-- Comment.nvim removed: commenting is built into Neovim (0.10+).
+	--   gcc - toggle line, gc{motion} / visual gc - toggle range, gcgc - uncomment block
 	{
 		"NMAC427/guess-indent.nvim",
 		opts = {},
@@ -18,9 +16,7 @@ return { -- Plugins that not require much configuration
 		dependencies = { "nvim-lua/plenary.nvim" },
 		opts = { signs = false },
 	},
-	{
-		"https://github.com/mbbill/undotree",
-	},
+	-- undotree removed: Neovim 0.12 ships its own (:Undotree), enabled in config/settings.lua
 	{
 		"ThePrimeagen/harpoon",
 		branch = "harpoon2",

@@ -13,8 +13,11 @@ vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 -- Diagnostic keymaps
 vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagnostic [Q]uickfix list" })
 
--- UndoTree
-vim.keymap.set("n", "<leader>u", vim.cmd.UndotreeToggle, { desc = "Undotree" })
+-- UndoTree (built-in since Neovim 0.12, toggles open/closed)
+-- "topleft" keeps it on the left like mbbill/undotree did
+vim.keymap.set("n", "<leader>u", function()
+	require("undotree").open({ command = "topleft 30vnew" })
+end, { desc = "Undotree" })
 
 -- Buffers
 vim.keymap.set("n", "<leader>dp", vim.cmd.bprevious, { desc = "Buffer previus" })
@@ -66,11 +69,7 @@ vim.keymap.set("n", "<leader><leader>", builtin.buffers, { desc = "[ ] Find exis
 
 -- Toggle spell checking on and off
 vim.keymap.set("n", "<leader>ts", function()
-	vim.opt.spell = not (vim.opt.spell:get())
-	if vim.opt.spell:get() then
-		print("Spell check: ON")
-	else
-		print("Spell check: OFF")
-	end
+	vim.o.spell = not vim.o.spell
+	print("Spell check: " .. (vim.o.spell and "ON" or "OFF"))
 end, { desc = "[T]oggle [S]pell" })
 

@@ -1,5 +1,7 @@
 return {
 	-- Main LSP Configuration
+	-- nvim-lspconfig now only provides server configs (cmd, filetypes, root markers),
+	-- the setup itself is done with the built-in vim.lsp.config / vim.lsp.enable.
 	"neovim/nvim-lspconfig",
 	dependencies = {
 		-- Automatically install LSPs and related tools to stdpath for Neovim
@@ -16,6 +18,11 @@ return {
 		"saghen/blink.cmp",
 	},
 	config = function()
+		-- Built-in LSP keymaps (no need to set them, Neovim provides these):
+		--   grn  rename              gra  code action
+		--   grx  run codelens        K    hover
+		--   <C-s> (insert) signature help
+		-- The ones below override the built-in versions with Telescope pickers.
 		vim.api.nvim_create_autocmd("LspAttach", {
 			group = vim.api.nvim_create_augroup("kickstart-lsp-attach", { clear = true }),
 			callback = function(event)
@@ -24,32 +31,28 @@ return {
 					vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = "LSP: " .. desc })
 				end
 
-				map("grn", vim.lsp.buf.rename, "[R]e[n]ame")
+				local builtin = require("telescope.builtin")
 
-				map("gra", vim.lsp.buf.code_action, "[G]oto Code [A]ction", { "n", "x" })
+				map("grr", builtin.lsp_references, "[G]oto [R]eferences")
 
-				map("grr", require("telescope.builtin").lsp_references, "[G]oto [R]eferences")
+				map("gri", builtin.lsp_implementations, "[G]oto [I]mplementation")
 
-				map("gri", require("telescope.builtin").lsp_implementations, "[G]oto [I]mplementation")
-
-				map("grd", require("telescope.builtin").lsp_definitions, "[G]oto [D]efinition")
+				map("grd", builtin.lsp_definitions, "[G]oto [D]efinition")
 
 				map("grD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
 
-				map("gO", require("telescope.builtin").lsp_document_symbols, "Open Document Symbols")
+				map("gO", builtin.lsp_document_symbols, "Open Document Symbols")
 
-				map("gW", require("telescope.builtin").lsp_dynamic_workspace_symbols, "Open Workspace Symbols")
+				map("gW", builtin.lsp_dynamic_workspace_symbols, "Open Workspace Symbols")
 
-				map("grt", require("telescope.builtin").lsp_type_definitions, "[G]oto [T]ype Definition")
+				map("grt", builtin.lsp_type_definitions, "[G]oto [T]ype Definition")
 
 				-- The following code creates a keymap to toggle inlay hints in your
 				-- code, if the language server you are using supports them
 				--
 				-- This may be unwanted, since they displace some of your code
-				if
-					client
-					and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf)
-				then
+				local client = vim.lsp.get_client_by_id(event.data.client_id)
+				if client and client:supports_method("textDocument/inlayHint", event.buf) then
 					map("<leader>th", function()
 						vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = event.buf }))
 					end, "[T]oggle Inlay [H]ints")
@@ -61,7 +64,7 @@ return {
 		-- See :help vim.diagnostic.Opts
 		vim.diagnostic.config({
 			severity_sort = true,
-			float = { border = "rounded", source = "if_many" },
+			float = { source = "if_many" }, -- border comes from 'winborder'
 			underline = { severity = vim.diagnostic.severity.ERROR },
 			signs = vim.g.have_nerd_font and {
 				text = {
@@ -74,26 +77,19 @@ return {
 			virtual_text = {
 				source = "if_many",
 				spacing = 2,
-				format = function(diagnostic)
-					local diagnostic_message = {
-						[vim.diagnostic.severity.ERROR] = diagnostic.message,
-						[vim.diagnostic.severity.WARN] = diagnostic.message,
-						[vim.diagnostic.severity.INFO] = diagnostic.message,
-						[vim.diagnostic.severity.HINT] = diagnostic.message,
-					}
-					return diagnostic_message[diagnostic.severity]
-				end,
 			},
 		})
 
-		local capabilities = require("blink.cmp").get_lsp_capabilities()
+		-- Capabilities for every server (blink.cmp completion features)
+		vim.lsp.config("*", {
+			capabilities = require("blink.cmp").get_lsp_capabilities(),
+		})
 
-		-- Autoinstall with mason
+		-- Servers to install with mason, and any settings overriding the lspconfig defaults
 		local servers = {
 			lua_ls = {
 				-- cmd = { ... },
 				-- filetypes = { ... },
-				-- capabilities = {},
 				settings = {
 					Lua = {
 						completion = {
@@ -104,25 +100,20 @@ return {
 			},
 		}
 
-		local ensure_installed = vim.tbl_keys(servers or {})
+		for name, config in pairs(servers) do
+			vim.lsp.config(name, config)
+		end
+
+		local ensure_installed = vim.tbl_keys(servers)
 		vim.list_extend(ensure_installed, {
 			"stylua", -- Used to format Lua code
 		})
 		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
+		-- Calls vim.lsp.enable() for every server installed through Mason
 		require("mason-lspconfig").setup({
-			ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
-			automatic_installation = false,
-			handlers = {
-				function(server_name)
-					local server = servers[server_name] or {}
-					-- This handles overriding only values explicitly passed
-					-- by the server configuration above. Useful when disabling
-					-- certain features of an LSP (for example, turning off formatting for ts_ls)
-					server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-					require("lspconfig")[server_name].setup(server)
-				end,
-			},
+			ensure_installed = {}, -- installs are handled by mason-tool-installer above
+			automatic_enable = true,
 		})
 	end,
 }

@@ -68,16 +68,19 @@ vim.opt.expandtab = true
 -- Context-sensitive indentation
 vim.opt.smartindent = true
 
--- Undotree
+-- Undo history (undofile is enabled above)
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
-vim.opt.undofile = true
+local undodir = vim.fn.expand("~/.vim/undodir")
+vim.fn.mkdir(undodir, "p") -- undo history is silently not saved if the dir is missing
+vim.opt.undodir = undodir
 
-vim.opt.termguicolors = true
+-- Built-in optional plugins (Neovim 0.12+)
+vim.cmd.packadd("nvim.undotree") -- :Undotree, replaces mbbill/undotree
+vim.cmd.packadd("nvim.difftool") -- :DiffTool {left} {right}, compare files or directories
 
--- Wrap lines if to long
-vim.o.breakindent = true
+-- Rounded borders for built-in floating windows (LSP hover, signature, diagnostics)
+vim.o.winborder = "rounded"
 
 -- Show visual column for line lenght
 vim.opt.colorcolumn = "80"
