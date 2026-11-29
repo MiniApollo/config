@@ -74,7 +74,7 @@ return { -- Highlight, edit, and navigate code
 	end,
 	-- Built into Neovim 0.12 (no plugin module needed):
 	--    - Incremental selection: in visual mode `an` / `in` grow / shrink the selection
-	--      (note: mini.ai also maps `an`/`in` as "around/inside next" text objects)
+	--      and `]n` / `[n` move to the next / previous node
 	--    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
 	--    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
 }
