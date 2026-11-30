@@ -600,7 +600,7 @@ I waited so long for a package like this.
 A template system for Emacs. And yasnippet-snippets is a snippet collection package.
 To use it write out the full keyword (or use autocompletion) and press Tab.
 #+begin_src emacs-lisp
-    (use-package yasnippet-snippets
+    (use-package yasnippet
       :custom
       (yas-key-syntaxes '("w_" "w_." "^ ")) ; Fixes prefixes that have characters like: !,@ etc.
       :hook (prog-mode . yas-minor-mode))
