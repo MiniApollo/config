@@ -583,6 +583,8 @@ To control how a LSP server is started customize the eglot-server-programs list.
       ;; Manual lsp servers
       :config
       (add-to-list 'eglot-server-programs
+                   `(php-ts-mode . ("intelephense" "--stdio")))
+      (add-to-list 'eglot-server-programs
                    `(asm-mode . ("asm-lsp"))))
 #+end_src
 
@@ -626,6 +628,7 @@ VSCode/LSP snippet support for Emacs with Yasnippet.
       :custom
       (snippy-global-languages '("global")) ; Recommended
       :config
+      (add-to-list 'snippy-emacs-to-vscode-lang-alist '(php-ts-mode "php" "phpdoc" "html"))
       (snippy-fix-lsp-snippet-mode) ; Fixes lsp server snippets (e.g java lsp)
       ;;(snippy-install-or-update-snippets)
       ) ; Autoupdate git repo
